@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>How We Score Flights</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How nocontrailguide.org scores flights: CO2 plus night-weighted contrail warming, with every parameter and source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* Palette: forest green, leaf, lime, aqua, deep blue. Deliberately light-only. */
+  --green:#63A56B; --leaf:#9CCB7B; --lime:#DDE66C; --aqua:#85E7D5; --deep:#2B5D94; --deep-2:#234C7A; --forest:#2E6A3E;
+  --ink:#13263C; --fg:#13263C; --muted:#56667A; --line:#E2E7DE; --bg:#F6F8F3; --surface:#FFFFFF;
+  --tint-green:#EAF4E4; --green-ink:#3B7A45; --tint-aqua:#E2F7F1; --aqua-ink:#1C6B5C; --tint-lime:#F5F8D3; --lime-ink:#666B10;
+  --wash:#EEF3EA; --link:#2B5D94; --accent:#2B5D94; --accent-soft:#EAF4E4; --plate:#FFFFFF;
+  /* names used by the chart and older rules, mapped onto the new palette */
+  --sky-1:#85E7D5; --sky-2:#9CCB7B; --sky-3:#DDE66C; --blue:#2B5D94; --sun:#DDE66C; --night:#2B5D94;
+  --font:"Google Sans Flex","Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:var(--font); --body:var(--font); --mono:var(--font);
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+
+/* ---- shared theme: deep-blue header band, quiet off-white page ---- */
+.band{background:linear-gradient(160deg,#2F7041 0%,var(--forest) 55%,#285C37 100%);color:#fff;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-140px;top:-180px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--lime) 22%,transparent) 0,transparent 68%);pointer-events:none}
+.band-in{position:relative;z-index:1;max-width:880px;margin:0 auto;padding-inline:20px;padding-block:22px 64px;display:flex;flex-direction:column;gap:48px}
+.band .sitenav{border:0;padding:0;margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.band .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:500;letter-spacing:.01em}
+.mark{width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--aqua) 40%,transparent)}
+.band nav{display:flex;gap:22px;flex-wrap:wrap}
+.band nav a{color:#fff;opacity:.72;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.band nav a:hover{opacity:1}
+.band nav a[aria-current]{opacity:1;border-bottom-color:var(--lime);font-weight:500}
+.band h1{color:#fff;font-weight:500;letter-spacing:-0.03em;font-size:clamp(34px,6vw,56px);line-height:1.08}
+.band .lede,.band p{color:#D6EBDA}
+.band .eyebrow{color:var(--lime)}
+.band .facts,.band .byline{color:#C2DEC8}
+.band .byline a,.band a{color:#fff}
+.band :focus-visible{outline-color:var(--lime)}
+.eyebrow{font-size:14px!important;font-weight:500;letter-spacing:0;text-transform:none;color:var(--green-ink)}
+h2{font-weight:500;letter-spacing:-0.015em}
+.wrap{padding-block:48px 80px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+footer{color:var(--muted);border-top:1px solid var(--line)}
+/* ---- methods page ---- */
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(22px,3.4vw,28px)}
+h3{font-size:18px;font-weight:500}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:14px}
+.lede{font-size:19px;line-height:1.55;max-width:60ch}
+.eq{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px;overflow-x:auto}
+.eq .main{font-size:clamp(18px,2.6vw,24px);white-space:nowrap;letter-spacing:.01em}
+.eq .main i{font-style:italic}
+.eq .sub{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;white-space:nowrap}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.term b{font-weight:500}
+.term span{color:var(--muted);font-size:15px}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px}
+.pill.lean{background:var(--tint-aqua);color:var(--aqua-ink)}
+.pill.prov{background:var(--tint-lime);color:var(--lime-ink)}
+.bar{height:10px;border-radius:999px;background:var(--wash);overflow:hidden;display:flex;min-width:120px}
+.bar i{display:block;height:100%}
+.bar .co2{background:var(--green)}
+.bar .con{background:var(--deep)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.note{font-size:14px;color:var(--muted)}
+.limits{display:flex;flex-direction:column;gap:12px;margin:0;padding-left:20px}
+.sources{font-size:14px;color:var(--muted)}
+.sources ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+footer{font-size:14px;padding-top:18px}
+@media (max-width:600px){ .terms{grid-template-columns:1fr} }
+</style>
+<script data-goatcounter="https://nocontrailguide.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>body{margin:0}*{box-sizing:border-box}</style>
+</head>
+<body>
+
+<div class="band"><div class="band-in">
+<div class="sitenav">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>nocontrailguide.org</a>
+  <nav aria-label="Site"><a href="index.html">Flight guide</a><a href="advice.html">How to fly</a><a href="about.html">About</a></nav>
+</div>
+<header>
+  <div class="eyebrow">Method</div>
+  <h1>How we score flights</h1>
+  <p class="lede">Every flight gets one number: its estimated warming per economy passenger, in kilograms of CO₂-equivalent. It adds the CO₂ from burning fuel to the warming from the contrails that fuel can make, and counts contrails at night far more heavily than contrails by day.</p>
+  <div class="byline">Method by <a href="about.html">Simeon Hatzopoulos</a>, contrail researcher at the University of Cambridge</div>
+</header>
+</div></div>
+
+<div class="wrap">
+
+<section>
+  <h2>The equation</h2>
+  <div class="eq" role="math" aria-label="S equals the sum over legs of L plus c times d plus R times c times d times w of n times s">
+    <div class="main"><i>S</i> = Σ<sub>legs</sub> [ <i>L</i><sub>a</sub> + <i>c</i><sub>a</sub>·<i>d</i> + <i>R</i> · <i>c</i><sub>a</sub>·<i>d</i> · <i>w</i>(<i>n</i>) · <i>s</i><sub>a</sub> ]</div>
+    <div class="sub">
+      <span>CO₂ part: <i>L</i><sub>a</sub> + <i>c</i><sub>a</sub>·<i>d</i></span>
+      <span>Contrail part: <i>R</i> · <i>c</i><sub>a</sub>·<i>d</i> · <i>w</i>(<i>n</i>) · <i>s</i><sub>a</sub></span>
+      <span>Night weighting: <i>w</i>(<i>n</i>) = <span id="wday">0.4</span>·(1 − <i>n</i>) + <span id="wnight">2.8</span>·<i>n</i></span>
+    </div>
+  </div>
+  <p>A connecting itinerary adds up its legs, so each extra stop costs another take-off and landing (<i>L</i><sub>a</sub>) and usually extra distance. A connection can still beat a nonstop if the nonstop flies at night and the connection doesn't. That's deliberate: at night, the contrail part can be several times larger than the CO₂ part.</p>
+</section>
+
+<section>
+  <h2>What each term means</h2>
+  <div class="terms" id="terms">
+    <div class="term"><b><i>d</i>: leg distance</b><span>Shortest route between the airports plus ICAO's routing allowance: 50 km under 550 km, 100 km up to 5,500 km, 125 km beyond.</span></div>
+    <div class="term"><b><i>c</i><sub>a</sub>: cruise CO₂ per passenger-km</b><span>For the aircraft family, economy seat, typical cabin and 82% load factor. See the table below.</span></div>
+    <div class="term"><b><i>L</i><sub>a</sub>: take-off and landing</b><span>Extra CO₂ per passenger for one take-off, climb, approach and landing on top of cruise burn.</span></div>
+    <div class="term"><b><i>R</i> = <span id="R">1.7</span>: contrail strength</b><span>Warming from contrail cirrus relative to aviation's CO₂, per unit of fuel. From Lee et al. (2021): 57.4 vs 34.3 mW m⁻² of effective radiative forcing.</span></div>
+    <div class="term"><b><i>n</i>: night exposure</b><span>Share of the flight's cruise, checked every 5 minutes along the route, where the sun is down or will set within 2 hours. The same measure as the flight guide's chart.</span></div>
+    <div class="term"><b><i>s</i><sub>a</sub> = <span id="slow">0.7</span>: soot factor</b><span>For low-soot, lean-burn engine families. Fewer soot particles make fewer, larger ice crystals and shorter-lived contrails. <span class="pill prov">Provisional</span></span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Why night counts 2.8 times more</h2>
+  <p>By day, a contrail traps heat from below but also reflects sunlight back to space, so part of its warming cancels out. At night only the warming remains. Stuber et al. (2006) found that night flights make up about 25% of air traffic but cause 60–80% of contrail warming.</p>
+  <p>Taking 70%, a minute of cruise at night carries 0.70 ÷ 0.25 = <b>2.8</b> times the average contrail effect, and a minute by day carries 0.30 ÷ 0.75 = <b>0.4</b> times. These weights average exactly 1 across all traffic, so <i>R</i> keeps its meaning as the average contrail effect.</p>
+</section>
+
+<section>
+  <h2>Aircraft families</h2>
+  <p>Flight searches report an aircraft type, which we group into families. The figures are our estimates from typical fuel burn, seat counts and load factors, meant for comparing flights, not for certifying them.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Family</th><th class="num"><i>c</i> (kg CO₂ / passenger-km)</th><th class="num"><i>L</i> (kg CO₂ / passenger)</th><th>Engines</th></tr></thead>
+      <tbody id="fam"></tbody>
+    </table>
+  </div>
+  <p class="note">Low-soot families are the 787, 737 MAX and A320neo, which fly with lean-burn engines (IATA, citing Teoh et al.). Some A320neos and 787s use other engines, so the factor is approximate per flight.</p>
+</section>
+
+<section>
+  <h2>Worked example: London to Boston, 10 December</h2>
+  <p>Three ways to make the same trip, scored by the code that ranks the live search. Times are in UTC.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Option</th><th class="num">CO₂</th><th class="num">Contrails</th><th class="num">Total</th><th>Split</th><th class="num">vs best</th></tr></thead>
+      <tbody id="ex"></tbody>
+    </table>
+  </div>
+  <div class="key"><span><i style="background:var(--green)"></i>CO₂</span><span><i style="background:var(--deep)"></i>Contrails</span></div>
+</section>
+
+<section>
+  <h2>Ranking rules</h2>
+  <p>Flights are ranked by <i>S</i>, lowest first. Airlines running operational contrail-avoidance trials (currently Cathay Pacific and American Airlines) rank first among flights that score within 5% of each other. Their trials cover only some flights, so we don't lower their score. The page shows each flight's score next to how many times the best option it is.</p>
+</section>
+
+<section>
+  <h2>What this can't tell you</h2>
+  <ul class="limits">
+    <li><b>Whether a contrail will actually form.</b> Persistent contrails need cold, ice-supersaturated air, which can't be forecast weeks ahead. <i>S</i> is an expected value: it shows when a contrail would do the most harm, weighted by how often contrails form on average.</li>
+    <li><b>The size of <i>R</i> is uncertain.</b> Lee et al. give contrail forcing as 57.4 mW m⁻² with a range of roughly 17–98. Comparing contrails with CO₂ also depends on the climate metric and time horizon chosen. We use the central value and the forcing ratio.</li>
+    <li><b>The soot factor is provisional.</b> Lean-burn engines cut soot by orders of magnitude, but recent measurements show volatile particles can then form many ice crystals anyway. The value 0.7 will be updated as this research settles.</li>
+    <li><b>Aircraft figures are family averages.</b> Seat layouts, engines and load factors differ by airline. Premium cabins have a much larger footprint per seat than economy.</li>
+  </ul>
+</section>
+
+<div class="sources">
+  <div class="eyebrow">Sources</div>
+  <ol>
+    <li>Lee et al. (2021), The contribution of global aviation to anthropogenic climate forcing for 2000 to 2018, <i>Atmospheric Environment</i> 244.</li>
+    <li>Stuber et al. (2006), <a href="https://centaur.reading.ac.uk/5273/" target="_blank" rel="noopener">The importance of the diurnal and annual cycle of air traffic for contrail radiative forcing</a>, <i>Nature</i> 441.</li>
+    <li>Teoh et al. (2022), <a href="https://elib.dlr.de/190391/1/Teoh_Schumann_Voigt_etal_Stettler_Targeted%20Use%20of%20Sustainable%20Aviatiom%20Fuel%20EST_2022.pdf" target="_blank" rel="noopener">Targeted Use of Sustainable Aviation Fuel to Maximize Climate Benefits</a>, <i>Environmental Science &amp; Technology</i>.</li>
+    <li>IATA (2025), <a href="https://www.iata.org/en/iata-repository/publications/economic-reports/the-impact-of-vpm-on-contrail-cirrus-radiative-forcing" target="_blank" rel="noopener">The impact of vPM on contrail-cirrus radiative forcing</a>.</li>
+    <li>ICAO, Carbon Emissions Calculator Methodology (routing corrections).</li>
+  </ol>
+</div>
+
+<footer>© 2026 Simeon Hatzopoulos · nocontrailguide.org</footer>
+</div>
+
+<script type="module">
+import { PARAMS, FAMILIES, scoreItinerary, rankItineraries } from "./lib/score.js";
+const $ = id => document.getElementById(id);
+$("R").textContent = PARAMS.R; $("slow").textContent = PARAMS.S_LOW_SOOT;
+$("wday").textContent = PARAMS.W_DAY; $("wnight").textContent = PARAMS.W_NIGHT;
+$("fam").innerHTML = Object.entries(FAMILIES).filter(([k]) => k !== "UNKNOWN").map(([, f]) =>
+  `<tr><td>${f.name}</td><td class="num">${f.c.toFixed(3)}</td><td class="num">${f.L}</td><td>${f.lowSoot ? '<span class="pill lean">Low soot</span>' : "Standard"}</td></tr>`).join("");
+const AP = { LHR:{lat:51.47,lon:-0.4543}, BOS:{lat:42.3656,lon:-71.0096}, DUB:{lat:53.4213,lon:-6.2701} };
+const leg = (f, t, dep, arr, aircraft) => ({ from: AP[f], to: AP[t], depUtc: Date.parse(dep), arrUtc: Date.parse(arr), aircraft });
+const opts = [
+  { label: "Nonstop A350, departs 09:30", legs: [leg("LHR","BOS","2026-12-10T09:30:00Z","2026-12-10T17:10:00Z","A350")] },
+  { label: "Via Dublin (A320 + A330), departs 08:00", legs: [leg("LHR","DUB","2026-12-10T08:00:00Z","2026-12-10T09:20:00Z","A320"), leg("DUB","BOS","2026-12-10T11:00:00Z","2026-12-10T18:30:00Z","A330")] },
+  { label: "Nonstop A350, departs 19:00", legs: [leg("LHR","BOS","2026-12-10T19:00:00Z","2026-12-11T02:40:00Z","A350")] },
+];
+const ranked = rankItineraries(opts);
+const max = Math.max(...ranked.map(r => r.score.total));
+const kg = x => Math.round(x).toLocaleString("en-GB") + " kg";
+$("ex").innerHTML = ranked.map(r => { const s = r.score;
+  return `<tr><td>${r.label}<br><span class="note">${Math.round(s.night*100)}% night · ${s.stops ? s.stops + " stop" : "nonstop"}</span></td>
+  <td class="num">${kg(s.co2)}</td><td class="num">${kg(s.contrail)}</td><td class="num"><b>${kg(s.total)}</b></td>
+  <td><div class="bar" style="width:${Math.max(30, s.total / max * 100)}%"><i class="co2" style="width:${s.co2 / s.total * 100}%"></i><i class="con" style="width:${s.contrail / s.total * 100}%"></i></div></td>
+  <td class="num">×${s.vsBest.toFixed(2)}</td></tr>`; }).join("");
+</script>
+
+</body>
+</html>
