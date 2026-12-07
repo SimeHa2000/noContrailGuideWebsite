@@ -62,6 +62,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   .hero{grid-template-columns:1fr}
   .portrait{width:104px;height:104px}
 }
+.mission-text{font-size:clamp(20px,2.6vw,26px);line-height:1.4;font-weight:500;color:var(--ink);max-width:40ch;padding:22px 24px;background:var(--tint-green);border-radius:18px}
 
 /* ---- shared theme: deep-blue header band, quiet off-white page ---- */
 .band{background:linear-gradient(100deg,rgba(18,56,30,.62) 0%,rgba(18,56,30,.30) 45%,rgba(18,56,30,0) 75%),url(header-bg.jpg?v=2) center bottom/cover no-repeat,#43934C;color:#fff;position:relative;overflow:hidden}
@@ -120,8 +121,13 @@ figcaption{font-family:var(--font);font-size:14px;color:var(--muted)}
 
 
 
+<section class="mission">
+  <h2>Our mission</h2>
+  <p class="mission-text">Show travellers and companies the full climate cost of every flight, contrails included, and make the lowest-impact option the obvious one to book.</p>
+</section>
+
 <section>
-  <h2>Bio</h2>
+  <h2>About the founder</h2>
   <div class="prose">
     <p>I'm a physics PhD student at the University of Cambridge, where I build multiphysics simulations of contrail formation and evolution. Contrails may account for a large share of aviation's warming effect, and understanding how they form is the first step towards avoiding them. My PhD is part of the Cambridge–Boeing collaboration and is funded by Boeing, alongside a PhD scholarship from the German Academic Scholarship Foundation (Studienstiftung).</p>
     <p>I studied physics at UCL, focusing on condensed matter in my master's year. Along the way I found I enjoyed the computing side most, so I moved to scientific computing for my MPhil at Cambridge. Since then my work has been in numerical methods and high-performance computing, applied to problems in aviation and climate.</p>
