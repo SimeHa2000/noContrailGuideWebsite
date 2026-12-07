@@ -10,46 +10,49 @@
 <style>
 /* Layout: same single column and tokens as the flight guide; work items are text + figure rows with mono captions. */
 :root{
-  --sky-1:#9BE8FF; --sky-2:#5BC9FF; --sky-3:#00B8FF; --blue:#4A7BFF; --sun:#FEFF50;
-  --bg:#FFFFFF; --surface:#FFFFFF; --fg:#0E2148; --muted:#4F6385; --line:#D6EAF7; --wash:#E8F8FF;
-  --accent:#2B5CE6; --accent-soft:#E8F8FF; --plate:#FFFFFF; --night:#4A7BFF;
-  --display:"Google Sans Flex","Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --body:var(--display); --mono:var(--display);
+  /* Palette: forest green, leaf, lime, aqua, deep blue. Deliberately light-only. */
+  --green:#63A56B; --leaf:#9CCB7B; --lime:#DDE66C; --aqua:#85E7D5; --deep:#2B5D94; --deep-2:#234C7A; --forest:#2E6A3E;
+  --ink:#13263C; --fg:#13263C; --muted:#56667A; --line:#E2E7DE; --bg:#F6F8F3; --surface:#FFFFFF;
+  --tint-green:#EAF4E4; --green-ink:#3B7A45; --tint-aqua:#E2F7F1; --aqua-ink:#1C6B5C; --tint-lime:#F5F8D3; --lime-ink:#666B10;
+  --wash:#EEF3EA; --link:#2B5D94; --accent:#2B5D94; --accent-soft:#EAF4E4; --plate:#FFFFFF;
+  /* names used by the chart and older rules, mapped onto the new palette */
+  --sky-1:#85E7D5; --sky-2:#9CCB7B; --sky-3:#DDE66C; --blue:#2B5D94; --sun:#DDE66C; --night:#2B5D94;
+  --font:"Google Sans Flex","Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:var(--font); --body:var(--font); --mono:var(--font);
   color-scheme:light;
 }
-body{background:linear-gradient(180deg,var(--sky-1) 0,var(--wash) 260px,var(--bg) 560px) no-repeat,var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-inline:20px;padding-block:20px 56px;display:flex;flex-direction:column;gap:52px}
-.sitenav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
-.sitenav .brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700}
-.sun{width:22px;height:22px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 35%,transparent)}
-.sitenav nav{display:flex;gap:20px;flex-wrap:wrap}
-.sitenav nav a{color:var(--fg);text-decoration:none;opacity:.7}
-.sitenav nav a[aria-current]{opacity:1;font-weight:700}
-.sitenav nav a:hover{opacity:1}
-h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
+.sitenav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:500 13px var(--mono);padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sitenav .brand{color:var(--fg);text-decoration:none;font-weight:500}
+.sitenav nav{display:flex;gap:18px}
+.sitenav nav a{color:var(--muted);text-decoration:none}
+.sitenav nav a[aria-current]{color:var(--accent)}
+.sitenav nav a:hover{color:var(--fg)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 h1{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-0.02em}
 h2{font-size:26px;font-weight:700;letter-spacing:-0.01em;padding-bottom:10px;border-bottom:1px solid var(--line)}
 h3{font-size:18px;font-weight:700}
 p{margin:0;max-width:66ch}
-.eyebrow{font-size:14px;font-weight:700;color:var(--blue)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .lede{color:var(--muted);font-size:17px}
 a{color:var(--accent)}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
-.portrait{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;background:var(--accent-soft);box-shadow:0 0 0 5px var(--sun)}
+.portrait{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;background:var(--accent-soft);box-shadow:0 0 0 4px var(--surface),0 0 0 5px var(--line)}
 .hero > div{display:flex;flex-direction:column;gap:10px;min-width:0}
 .facts{display:flex;flex-wrap:wrap;gap:6px 20px;font:13px var(--mono);color:var(--muted)}
 section{display:flex;flex-direction:column;gap:28px}
 .prose{display:flex;flex-direction:column;gap:14px}
 .item{display:flex;flex-direction:column;gap:14px}
-.item .meta{font-size:14px;font-weight:700;color:var(--blue)}
+.item .meta{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
 .split > *{min-width:0}
 figure{margin:0;display:flex;flex-direction:column;gap:8px}
 figure img{display:block;width:100%;height:auto;max-width:100%}
 figure.plate img{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:12px;box-sizing:border-box}
 figure.photo img{border-radius:8px}
-figcaption{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption{font:12.5px/1.5 var(--mono);color:var(--muted)}
 .figs{display:flex;flex-direction:column;gap:20px}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
 @media (max-width:640px){
@@ -59,17 +62,49 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   .hero{grid-template-columns:1fr}
   .portrait{width:104px;height:104px}
 }
+
+/* ---- shared theme: deep-blue header band, quiet off-white page ---- */
+.band{background:linear-gradient(160deg,#2F7041 0%,var(--forest) 55%,#285C37 100%);color:#fff;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-140px;top:-180px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--lime) 22%,transparent) 0,transparent 68%);pointer-events:none}
+.band-in{position:relative;z-index:1;max-width:880px;margin:0 auto;padding-inline:20px;padding-block:22px 64px;display:flex;flex-direction:column;gap:48px}
+.band .sitenav{border:0;padding:0;margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.band .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:500;letter-spacing:.01em}
+.mark{width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--aqua) 40%,transparent)}
+.band nav{display:flex;gap:22px;flex-wrap:wrap}
+.band nav a{color:#fff;opacity:.72;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.band nav a:hover{opacity:1}
+.band nav a[aria-current]{opacity:1;border-bottom-color:var(--lime);font-weight:500}
+.band h1{color:#fff;font-weight:500;letter-spacing:-0.03em;font-size:clamp(34px,6vw,56px);line-height:1.08}
+.band .lede,.band p{color:#D6EBDA}
+.band .eyebrow{color:var(--lime)}
+.band .facts,.band .byline{color:#C2DEC8}
+.band .byline a,.band a{color:#fff}
+.band :focus-visible{outline-color:var(--lime)}
+.eyebrow{font-size:14px!important;font-weight:500;letter-spacing:0;text-transform:none;color:var(--green-ink)}
+h2{font-weight:500;letter-spacing:-0.015em}
+.wrap{padding-block:48px 80px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+footer{color:var(--muted);border-top:1px solid var(--line)}
+
+/* ---- about ---- */
+.band .hero{gap:28px}
+.portrait{box-shadow:0 0 0 4px var(--lime)!important}
+h2{border-bottom:1px solid var(--line)}
+.item .meta{font-size:14px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--green-ink)}
+figure.plate img{background:#fff;border:1px solid var(--line);border-radius:14px}
+figure.photo img{border-radius:14px}
+figcaption{font-family:var(--font);font-size:14px;color:var(--muted)}
 </style>
 <style>body{margin:0}*{box-sizing:border-box}</style>
 </head>
 <body>
 
-<div class="wrap">
+<div class="band"><div class="band-in">
 <div class="sitenav">
-  <a class="brand" href="index.html"><span class="sun" aria-hidden="true"></span>nocontrailguide.org</a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>nocontrailguide.org</a>
   <nav aria-label="Site"><a href="index.html">Flight guide</a><a href="advice.html">How to fly</a><a href="about.html" aria-current="page">About</a></nav>
 </div>
-
 <header class="hero">
   <img class="portrait" src="simeon.jpg" alt="Portrait of Simeon Hatzopoulos" width="132" height="132">
   <div>
@@ -79,6 +114,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="facts"><span>Clare College, Cambridge</span><span>Cambridge–Boeing collaboration</span><span>Studienstiftung scholar</span></div>
   </div>
 </header>
+</div></div>
+<div class="wrap">
+
+
 
 <section>
   <h2>Bio</h2>
@@ -116,12 +155,11 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="meta">Cambridge University German Society</div>
     <h3>Speakers' Officer</h3>
     <div class="prose">
-      <p>I'm the Speakers' Officer of the Cambridge University German Society, where I invite and host guest speakers. Past guests include Volkmar Denner, former CEO of Bosch.</p>
+      <p>I invite and host speakers for the German Society, bringing leaders from German industry and public life to Cambridge. Past guests include Volkmar Denner, former CEO of Bosch.</p>
     </div>
-    <figure class="photo">
-      <img src="german-society.jpg" alt="Panel discussion on stage at a Cambridge University German Society event, seen from the audience" width="1400" height="933" loading="lazy">
-      <figcaption>A panel discussion hosted by the Cambridge University German Society.</figcaption>
-    </figure>
+    <!-- Photo coming soon. To add it: save it as german-society.jpg next to this file and replace this comment with:
+    <figure class="photo"><img src="german-society.jpg" alt="Describe the photo" loading="lazy"><figcaption>Caption here.</figcaption></figure>
+    -->
   </div>
 </section>
 
@@ -148,7 +186,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="meta">Clare Hall Boat Club · 2025–26</div>
       <h3>Men's co-captain</h3>
       <div class="prose">
-        <p>I was men's co-captain of the Clare Hall Boat Club for the 2025–26 season.</p>
+        <p>I co-captained the men's side of the Clare Hall Boat Club, running training and crews through the year.</p>
       </div>
     </div>
     <figure class="photo">

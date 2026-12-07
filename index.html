@@ -10,12 +10,18 @@
 <style>
 /* Layout: clear-sky wash at the top holding the trip form; results (verdict cards, then chart) below; a deliberately light-only "clear sky" look. */
 :root{
-  --sky-1:#9BE8FF; --sky-2:#5BC9FF; --sky-3:#00B8FF; --blue:#4A7BFF; --sun:#FEFF50;
-  --ink:#0E2148; --muted:#4F6385; --line:#D6EAF7; --bg:#FFFFFF; --wash:#E8F8FF; --link:#2B5CE6;
+  /* Palette: forest green, leaf, lime, aqua, deep blue. Deliberately light-only. */
+  --green:#63A56B; --leaf:#9CCB7B; --lime:#DDE66C; --aqua:#85E7D5; --deep:#2B5D94; --deep-2:#234C7A; --forest:#2E6A3E;
+  --ink:#13263C; --fg:#13263C; --muted:#56667A; --line:#E2E7DE; --bg:#F6F8F3; --surface:#FFFFFF;
+  --tint-green:#EAF4E4; --green-ink:#3B7A45; --tint-aqua:#E2F7F1; --aqua-ink:#1C6B5C; --tint-lime:#F5F8D3; --lime-ink:#666B10;
+  --wash:#EEF3EA; --link:#2B5D94; --accent:#2B5D94; --accent-soft:#EAF4E4; --plate:#FFFFFF;
+  /* names used by the chart and older rules, mapped onto the new palette */
+  --sky-1:#85E7D5; --sky-2:#9CCB7B; --sky-3:#DDE66C; --blue:#2B5D94; --sun:#DDE66C; --night:#2B5D94;
   --font:"Google Sans Flex","Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:var(--font); --body:var(--font); --mono:var(--font);
   color-scheme:light;
 }
-body{background:linear-gradient(180deg,var(--sky-1) 0,var(--wash) 300px,var(--bg) 640px) no-repeat,var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:20px 64px;display:flex;flex-direction:column;gap:36px}
 .sitenav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
@@ -82,23 +88,83 @@ footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);paddin
 @media (max-width:640px){ .verdict{grid-template-columns:1fr} }
 @media (max-width:560px){ .form{grid-template-columns:1fr} button.swap{justify-self:start} }
 @media (prefers-reduced-motion:no-preference){ .v,.card{transition:transform .2s} }
+
+/* ---- shared theme: deep-blue header band, quiet off-white page ---- */
+.band{background:linear-gradient(160deg,#2F7041 0%,var(--forest) 55%,#285C37 100%);color:#fff;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-140px;top:-180px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--lime) 22%,transparent) 0,transparent 68%);pointer-events:none}
+.band-in{position:relative;z-index:1;max-width:880px;margin:0 auto;padding-inline:20px;padding-block:22px 64px;display:flex;flex-direction:column;gap:48px}
+.band .sitenav{border:0;padding:0;margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.band .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:500;letter-spacing:.01em}
+.mark{width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--aqua) 40%,transparent)}
+.band nav{display:flex;gap:22px;flex-wrap:wrap}
+.band nav a{color:#fff;opacity:.72;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.band nav a:hover{opacity:1}
+.band nav a[aria-current]{opacity:1;border-bottom-color:var(--lime);font-weight:500}
+.band h1{color:#fff;font-weight:500;letter-spacing:-0.03em;font-size:clamp(34px,6vw,56px);line-height:1.08}
+.band .lede,.band p{color:#D6EBDA}
+.band .eyebrow{color:var(--lime)}
+.band .facts,.band .byline{color:#C2DEC8}
+.band .byline a,.band a{color:#fff}
+.band :focus-visible{outline-color:var(--lime)}
+.eyebrow{font-size:14px!important;font-weight:500;letter-spacing:0;text-transform:none;color:var(--green-ink)}
+h2{font-weight:500;letter-spacing:-0.015em}
+.wrap{padding-block:48px 80px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+footer{color:var(--muted);border-top:1px solid var(--line)}
+
+/* ---- flight guide ---- */
+.wrap{padding-block:0 80px}
+.band-in{padding-bottom:112px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(19,38,60,.04),0 24px 48px -28px rgba(19,38,60,.28)}
+.card.lift{margin-top:-80px;position:relative;z-index:2}
+label{color:var(--muted);font-size:13px;letter-spacing:.02em}
+input,select{background:#F3F6F0;border:1px solid var(--line);border-radius:12px}
+input:hover,select:hover{border-color:var(--leaf)}
+button{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:500}
+button:hover{background:var(--wash)}
+button.primary{background:var(--deep);border-color:var(--deep);color:#fff}
+button.primary:hover{background:var(--deep-2)}
+.routehead h2{font-size:28px}
+.v{border-radius:18px;padding:18px 20px;gap:6px}
+.v .lab{font-size:14px;font-weight:500}
+.v .big{font-size:30px;font-weight:500;letter-spacing:-0.02em}
+.v.best{background:var(--tint-green);color:var(--ink)}
+.v.best .lab{color:var(--green-ink)}
+.v.worst{background:var(--deep);color:#fff}
+.v.worst .lab,.v.worst .note{color:#CFE0F0}
+.v.yours{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.v.yours .lab{color:var(--muted)}
+.legend .sw{border-radius:50%}
+.more{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.more p{font-weight:500}
+.more a{color:var(--deep)}
+.pill{font-weight:500}
+.pill.low{background:var(--tint-green);color:var(--green-ink)}
+.pill.mid{background:var(--tint-lime);color:var(--lime-ink)}
+.pill.high{background:var(--deep);color:#fff}
+.pill.lean{background:var(--tint-aqua);color:var(--aqua-ink)}
+.rank{color:var(--green);font-weight:500}
 </style>
 <style>body{margin:0}*{box-sizing:border-box}</style>
 </head>
 <body>
 
-<div class="wrap">
+<div class="band"><div class="band-in">
 <div class="sitenav">
-  <a class="brand" href="index.html"><span class="sun" aria-hidden="true"></span>nocontrailguide.org</a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>nocontrailguide.org</a>
   <nav aria-label="Site"><a href="index.html" aria-current="page">Flight guide</a><a href="advice.html">How to fly</a><a href="about.html">About</a></nav>
 </div>
-
 <header>
   <h1>Find the cleanest time to fly</h1>
   <p class="lede">Contrails that linger after dark warm the planet the most. Enter your trip to see which departure times keep your flight in daylight.</p>
 </header>
+</div></div>
+<div class="wrap">
 
-<div class="card" aria-label="Your trip">
+
+
+<div class="card lift" aria-label="Your trip">
   <form id="trip" class="form" autocomplete="off">
     <label for="orig">From
       <input id="orig" list="airports" value="LHR — London Heathrow">
