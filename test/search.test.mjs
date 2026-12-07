@@ -94,6 +94,9 @@ test("round trip: one request, separate outbound and return lists", async () => 
   for (const x of r.body.inbound) console.log(`  return #${x.rank}: ${x.summary}`);
   assert.equal(r.body.inbound[0].legs[0].flightNumber, "BA238", "daytime return ranks above the overnight");
   assert.equal(r.body.pricesAreRoundTrip, true);
+  assert.equal(r.body.pairs.length, 2);
+  const pick = r.body.pairs.find(p => p.out === r.body.outbound[0].sig && p.in === r.body.inbound[0].sig);
+  assert.equal(pick.id, "rt2", "pair lookup finds the bookable combination");
 });
 
 test("short European route gets a train suggestion", async () => {

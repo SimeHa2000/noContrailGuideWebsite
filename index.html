@@ -4,11 +4,10 @@
 <title>No Contrail Guide</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Find the cleanest time to fly: see which departure times keep your flight, and its contrails, in daylight.">
+<meta name="description" content="Search flights ranked by climate impact: CO2 plus contrails, with night contrails weighted most.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
 <style>
-/* Layout: clear-sky wash at the top holding the trip form; results (verdict cards, then chart) below; a deliberately light-only "clear sky" look. */
 :root{
   /* Palette: forest green, leaf, lime, aqua, deep blue. Deliberately light-only. */
   --green:#63A56B; --leaf:#9CCB7B; --lime:#DDE66C; --aqua:#85E7D5; --deep:#2B5D94; --deep-2:#234C7A; --forest:#2E6A3E;
@@ -22,72 +21,6 @@
   color-scheme:light;
 }
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:20px 64px;display:flex;flex-direction:column;gap:36px}
-.sitenav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
-.sun{width:22px;height:22px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 35%,transparent)}
-.sitenav nav{display:flex;gap:20px;flex-wrap:wrap}
-.sitenav nav a{color:var(--ink);text-decoration:none;opacity:.7}
-.sitenav nav a[aria-current]{opacity:1;font-weight:700}
-.sitenav nav a:hover{opacity:1}
-h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15;font-weight:700}
-h1{font-size:clamp(32px,6vw,52px);letter-spacing:-0.025em}
-h2{font-size:24px;letter-spacing:-0.01em}
-p{margin:0;max-width:64ch}
-a{color:var(--link)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-header{display:flex;flex-direction:column;gap:10px;padding-top:12px}
-.lede{font-size:18px;color:var(--muted)}
-.card{background:var(--bg);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(14,33,72,.06),0 8px 24px rgba(74,123,255,.10)}
-.form{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
-.form .row2{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--muted);min-width:0}
-input,select{font:500 16px var(--font);color:var(--ink);background:var(--wash);border:1px solid transparent;border-radius:10px;padding:11px 12px;width:100%;box-sizing:border-box;min-width:0}
-input:hover,select:hover{border-color:var(--sky-2)}
-button{font:700 15px var(--font);cursor:pointer;border-radius:999px;border:0;background:var(--wash);color:var(--ink);padding:11px 18px}
-button:hover{background:var(--sky-1)}
-button.swap{padding:11px 14px}
-button.primary{background:var(--blue);color:#fff}
-button.primary:hover{background:var(--link)}
-.err{color:#B42318;font-size:14px;margin-top:10px}
-.routehead{display:flex;flex-direction:column;gap:4px}
-.summary{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--muted)}
-.summary b{color:var(--ink);font-weight:500}
-.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.v{border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.v .lab{font-size:14px;font-weight:700}
-.v .big{font-size:26px;font-weight:700;letter-spacing:-0.01em;line-height:1.2}
-.v .note{font-size:14px}
-.v.best{background:var(--sun);color:var(--ink)}
-.v.worst{background:var(--blue);color:#fff}
-.v.yours{background:var(--wash);color:var(--ink)}
-.v.yours .note{color:var(--muted)}
-.chart-wrap{overflow-x:auto}
-svg text{font-family:var(--font)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin-top:8px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.hint{font-size:14px;color:var(--muted);margin-top:6px}
-.more{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;background:var(--wash);border-radius:16px;padding:18px 20px}
-.more p{font-size:17px;font-weight:500}
-.more a{font-weight:700;text-decoration:none;white-space:nowrap}
-section{display:flex;flex-direction:column;gap:14px}
-.tbl-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{text-align:left;font-size:13px;font-weight:500;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
-td input,td select{font-size:15px;padding:8px 10px}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.pill.low{background:var(--sun);color:var(--ink)}
-.pill.mid{background:var(--sky-1);color:var(--ink)}
-.pill.high{background:var(--blue);color:#fff}
-.pill.lean{background:var(--wash);color:var(--link)}
-.rank{font-size:20px;font-weight:700;color:var(--blue)}
-.std{font-size:14px;color:var(--muted)}
-.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
-@media (max-width:640px){ .verdict{grid-template-columns:1fr} }
-@media (max-width:560px){ .form{grid-template-columns:1fr} button.swap{justify-self:start} }
-@media (prefers-reduced-motion:no-preference){ .v,.card{transition:transform .2s} }
 
 /* ---- shared theme: deep-blue header band, quiet off-white page ---- */
 .band{background:linear-gradient(160deg,#2F7041 0%,var(--forest) 55%,#285C37 100%);color:#fff;position:relative;overflow:hidden}
@@ -112,44 +45,100 @@ h2{font-weight:500;letter-spacing:-0.015em}
 a{color:var(--link)}
 :focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 footer{color:var(--muted);border-top:1px solid var(--line)}
-
-/* ---- flight guide ---- */
-.wrap{padding-block:0 80px}
+/* ---- home: search ---- */
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:0 80px;display:flex;flex-direction:column;gap:40px}
 .band-in{padding-bottom:112px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(22px,3.4vw,28px)}
+h3{font-size:17px;font-weight:500}
+p{margin:0;max-width:66ch}
+header{display:flex;flex-direction:column;gap:12px}
+.lede{font-size:18px;max-width:58ch}
+section{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(19,38,60,.04),0 24px 48px -28px rgba(19,38,60,.28)}
 .card.lift{margin-top:-80px;position:relative;z-index:2}
-label{color:var(--muted);font-size:13px;letter-spacing:.02em}
-input,select{background:#F3F6F0;border:1px solid var(--line);border-radius:12px}
-input:hover,select:hover{border-color:var(--leaf)}
-button{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:500}
-button:hover{background:var(--wash)}
-button.primary{background:var(--deep);border-color:var(--deep);color:#fff}
-button.primary:hover{background:var(--deep-2)}
-.routehead h2{font-size:28px}
-.v{border-radius:18px;padding:18px 20px;gap:6px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end}
+.form .row2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--muted);min-width:0}
+label small{font-weight:400}
+input{font:500 16px var(--font);color:var(--ink);background:#F3F6F0;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-width:0;min-height:46px}
+input:hover{border-color:var(--leaf)}
+button,.btn{font:500 15px var(--font);cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px 18px;min-height:46px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{background:var(--wash)}
+.primary{background:var(--deep);border-color:var(--deep);color:#fff}
+.primary:hover{background:var(--deep-2)}
+button:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.swap{padding:11px 14px}
+.err{color:#A12C1C;font-size:14px;margin-top:10px}
+/* results */
+.reshead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.reshead .meta{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--tint-lime);color:var(--lime-ink)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.res{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.res.best{background:var(--tint-green);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.res.sel{outline:2px solid var(--deep);outline-offset:-1px}
+.rk{font-size:24px;font-weight:500;color:var(--green-ink);text-align:center}
+.main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.times{font-size:18px}
+.times b{font-weight:500}
+.times .plus{font-size:12px;color:var(--muted);vertical-align:super}
+.dur{font-size:14px;color:var(--muted);margin-left:6px}
+.info{font-size:14px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:2px}
+.score .kg{font-size:16px;font-weight:500;color:var(--ink)}
+.x{font-size:13px;font-weight:500;padding:2px 9px;border-radius:999px}
+.x.g{background:var(--tint-green);color:var(--green-ink)} .res.best .x.g{background:#fff}
+.x.m{background:var(--tint-lime);color:var(--lime-ink)}
+.x.h{background:var(--deep);color:#fff}
+.split{display:flex;width:90px;height:8px;border-radius:999px;overflow:hidden;background:var(--wash)}
+.split i{display:block;height:100%}
+.badge{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--tint-aqua);color:var(--aqua-ink)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.price{font-size:20px;font-weight:500}
+.price small{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:right}
+.pick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer;min-height:44px}
+.pick input{width:20px;height:20px;min-height:0;accent-color:var(--deep)}
+.tripbar{margin-top:6px;position:sticky;bottom:12px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap;background:var(--deep);color:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 18px 40px -18px rgba(19,38,60,.5)}
+.tripbar .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tripbar .t span{font-size:14px;color:#CFE0F0}
+.tripbar .btn{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.notice.train{background:var(--tint-green);border-color:transparent}
+.notice .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.skel{height:92px;border-radius:18px;background:linear-gradient(90deg,var(--wash),#fff,var(--wash));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.small{font-size:14px;color:var(--muted)}
+/* guide */
+.verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v{border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .v .lab{font-size:14px;font-weight:500}
-.v .big{font-size:30px;font-weight:500;letter-spacing:-0.02em}
-.v.best{background:var(--tint-green);color:var(--ink)}
-.v.best .lab{color:var(--green-ink)}
-.v.worst{background:var(--deep);color:#fff}
-.v.worst .lab,.v.worst .note{color:#CFE0F0}
-.v.yours{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
-.v.yours .lab{color:var(--muted)}
-.legend .sw{border-radius:50%}
-.more{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
-.more p{font-weight:500}
-.more a{color:var(--deep)}
-.pill{font-weight:500}
-.pill.low{background:var(--tint-green);color:var(--green-ink)}
-.pill.mid{background:var(--tint-lime);color:var(--lime-ink)}
-.pill.high{background:var(--deep);color:#fff}
-.pill.lean{background:var(--tint-aqua);color:var(--aqua-ink)}
-.rank{color:var(--green);font-weight:500}
+.v .big{font-size:26px;font-weight:500;letter-spacing:-0.02em;line-height:1.2}
+.v .note{font-size:14px}
+.v.best{background:var(--tint-green)} .v.best .lab{color:var(--green-ink)}
+.v.worst{background:var(--deep);color:#fff} .v.worst .lab,.v.worst .note{color:#CFE0F0}
+.chart-wrap{overflow-x:auto}
+svg text{font-family:var(--font)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.more{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.more p{font-size:17px;font-weight:500}
+.more a{font-weight:500;text-decoration:none;white-space:nowrap}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:640px){
+  .form{grid-template-columns:minmax(0,1fr)} .swap{justify-self:start}
+  .form .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .form .row2 button{grid-column:1/-1}
+  .res{grid-template-columns:28px minmax(0,1fr);padding:14px}
+  .rk{font-size:20px}
+  .side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+  .verdict{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script data-goatcounter="https://nocontrailguide.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>body{margin:0}*{box-sizing:border-box}</style>
 </head>
 <body>
-<script data-goatcounter="https://nocontrailguide.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
 <div class="band"><div class="band-in">
 <div class="sitenav">
@@ -157,260 +146,270 @@ button.primary:hover{background:var(--deep-2)}
   <nav aria-label="Site"><a href="index.html" aria-current="page">Flight guide</a><a href="advice.html">How to fly</a><a href="about.html">About</a></nav>
 </div>
 <header>
-  <h1>Find the cleanest time to fly</h1>
-  <p class="lede">Contrails that linger after dark warm the planet the most. Enter your trip to see which departure times keep your flight in daylight.</p>
+  <h1>Find the flight with the smallest climate impact</h1>
+  <p class="lede">Search a route and we rank every flight by its estimated warming: CO₂ plus contrails, with night contrails weighted most.</p>
 </header>
 </div></div>
+
 <div class="wrap">
-
-
-
-<div class="card lift" aria-label="Your trip">
-  <form id="trip" class="form" autocomplete="off">
+<div class="card lift">
+  <form id="trip" class="form" autocomplete="off" novalidate>
     <label for="orig">From
-      <input id="orig" list="airports" value="LHR — London Heathrow">
+      <input id="orig" list="ap-orig" value="LHR · London Heathrow" required>
     </label>
     <button type="button" class="swap" id="swap" aria-label="Swap origin and destination">⇄</button>
     <label for="dest">To
-      <input id="dest" list="airports" value="BOS — Boston Logan">
+      <input id="dest" list="ap-dest" value="BOS · Boston Logan" required>
     </label>
     <div class="row2">
-      <label for="date">Travel date
-        <input id="date" type="date" value="2026-12-10">
+      <label for="date">Depart
+        <input id="date" type="date" required>
       </label>
-      <label for="hour">Departure time you're looking at
-        <input id="hour" type="time" value="18:30">
+      <label for="ret"><span>Return <small>(optional)</small></span>
+        <input id="ret" type="date">
       </label>
+      <button type="submit" class="primary" id="go">Search flights</button>
     </div>
-    <datalist id="airports"></datalist>
+    <datalist id="ap-orig"></datalist><datalist id="ap-dest"></datalist>
   </form>
   <p class="err" id="err" hidden></p>
 </div>
 
-<section id="results">
-  <div class="routehead">
-    <h2 id="routeTitle">Your route</h2>
-    <div class="summary" id="summary"></div>
+<section id="results" aria-live="polite"></section>
+
+<section id="guide">
+  <div class="reshead">
+    <h2 id="gTitle">When to fly</h2>
+    <span class="meta" id="gMeta"></span>
   </div>
   <div class="verdict" id="verdict"></div>
   <div class="card">
-    <h3 style="font-size:17px;margin-bottom:8px">Night exposure by departure time</h3>
-    <div class="chart-wrap"><svg id="chart" viewBox="0 0 720 260" width="100%" role="img" aria-label="Share of cruise whose contrails would live in darkness, by departure hour"></svg></div>
+    <h3 style="margin-bottom:8px">Night exposure by departure time</h3>
+    <div class="chart-wrap"><svg id="chart" viewBox="0 0 720 250" width="100%" role="img" aria-label="Share of cruise whose contrails would form at night or last past sunset, by departure hour"></svg></div>
     <div class="legend">
-      <span><i class="sw" style="background:var(--blue)"></i>Contrail forms at night</span>
-      <span><i class="sw" style="background:var(--sky-3)"></i>Forms by day, lasts into the night</span>
-      <span><i class="sw" style="background:var(--sky-1)"></i>Daylight</span>
+      <span><i class="sw" style="background:var(--deep)"></i>Contrail forms at night</span>
+      <span><i class="sw" style="background:var(--lime)"></i>Forms by day, lasts into the night</span>
+      <span><i class="sw" style="background:var(--aqua)"></i>Daylight</span>
+      <span id="dotKey" hidden><i class="sw" style="background:var(--ink)"></i>Flights found</span>
     </div>
-    <p class="hint">Each bar is a departure hour (local time at your origin). Tap a bar to choose that time.</p>
-  </div>
-  <div class="more">
-    <p>Want more ways to cut your flight's climate impact?</p>
-    <a href="advice.html">Read: How to pick a cleaner flight →</a>
   </div>
 </section>
 
-<section>
-  <h2>Compare the flights you're looking at</h2>
-  <p>Add the departure time and aircraft for each option from your flight search. They're ranked by night exposure, with newer low-soot engines breaking ties. The rows below are examples.</p>
-  <div class="card tbl-wrap">
-    <table>
-      <thead><tr><th>#</th><th>Flight</th><th>Departs</th><th>Aircraft</th><th>Night exposure</th><th>Engines</th></tr></thead>
-      <tbody id="cmpBody"></tbody>
-    </table>
-    <div class="actions">
-      <button type="button" id="addRow">+ Add a flight</button>
-      <button type="button" class="primary" id="rank">Rank flights</button>
-    </div>
-  </div>
-</section>
+<div class="more">
+  <p>Want more ways to cut your flight's climate impact?</p>
+  <a href="advice.html">Read: How to pick a cleaner flight →</a>
+</div>
 
 <footer>
-  <p><b>How it works.</b> Full method: <a href="methods.html">How we score flights</a>. Your flight follows the shortest route between the airports at 840 km/h, plus 30 minutes for taxi and climb. Every 5 minutes at cruise, the guide checks whether the sun is up where the plane is. Winds are ignored, so eastbound flights over the Atlantic arrive a little earlier than shown.</p>
-  <p>Persistent contrails only form in cold, humid air, which can't be forecast weeks ahead. The guide shows when a contrail would do the most harm, not whether one will form.</p>
+  <p><b>How it works.</b> Each flight's score adds the CO₂ from its fuel to the warming from the contrails it could make, counting night contrails 2.8 times more than average and daytime ones 0.4 times. Full method: <a href="methods.html">How we score flights</a>.</p>
+  <p>Persistent contrails only form in cold, humid air, which can't be forecast weeks ahead, so scores are expected values. Flight data from Ignav; prices may change when you book.</p>
 </footer>
 </div>
 
-<script>
-const AIRPORTS = [
-["LHR","London Heathrow",51.47,-0.4543,"Europe/London"],["LGW","London Gatwick",51.153,-0.182,"Europe/London"],
-["MAN","Manchester",53.354,-2.275,"Europe/London"],["EDI","Edinburgh",55.95,-3.372,"Europe/London"],
-["DUB","Dublin",53.4213,-6.2701,"Europe/Dublin"],["CDG","Paris Charles de Gaulle",49.0097,2.5479,"Europe/Paris"],
-["AMS","Amsterdam Schiphol",52.3105,4.7683,"Europe/Amsterdam"],["FRA","Frankfurt",50.0379,8.5622,"Europe/Berlin"],
-["MUC","Munich",48.3538,11.7861,"Europe/Berlin"],["STR","Stuttgart",48.6899,9.222,"Europe/Berlin"],["ZRH","Zurich",47.4582,8.5555,"Europe/Zurich"],
-["MAD","Madrid Barajas",40.4983,-3.5676,"Europe/Madrid"],["FCO","Rome Fiumicino",41.8003,12.2389,"Europe/Rome"],
-["ATH","Athens",37.9364,23.9445,"Europe/Athens"],["IST","Istanbul",41.2753,28.7519,"Europe/Istanbul"],
-["CPH","Copenhagen",55.618,12.656,"Europe/Copenhagen"],["HEL","Helsinki",60.3172,24.9633,"Europe/Helsinki"],
-["KEF","Reykjavík Keflavík",63.985,-22.6056,"Atlantic/Reykjavik"],["BOS","Boston Logan",42.3656,-71.0096,"America/New_York"],
-["JFK","New York JFK",40.6413,-73.7781,"America/New_York"],["EWR","Newark",40.6895,-74.1745,"America/New_York"],
-["IAD","Washington Dulles",38.9531,-77.4565,"America/New_York"],["ORD","Chicago O'Hare",41.9742,-87.9073,"America/Chicago"],
-["ATL","Atlanta",33.6407,-84.4277,"America/New_York"],["DFW","Dallas Fort Worth",32.8998,-97.0403,"America/Chicago"],
-["DEN","Denver",39.8561,-104.6737,"America/Denver"],["SFO","San Francisco",37.6213,-122.379,"America/Los_Angeles"],
-["LAX","Los Angeles",33.9416,-118.4085,"America/Los_Angeles"],["SEA","Seattle",47.4502,-122.3088,"America/Los_Angeles"],
-["YYZ","Toronto Pearson",43.6777,-79.6248,"America/Toronto"],["YVR","Vancouver",49.1967,-123.1815,"America/Vancouver"],
-["MIA","Miami",25.7959,-80.287,"America/New_York"],["MEX","Mexico City",19.4361,-99.0719,"America/Mexico_City"],
-["GRU","São Paulo Guarulhos",-23.4356,-46.4731,"America/Sao_Paulo"],["DXB","Dubai",25.2532,55.3657,"Asia/Dubai"],
-["AUH","Abu Dhabi",24.433,54.6511,"Asia/Dubai"],["DOH","Doha",25.2731,51.6081,"Asia/Qatar"],
-["DEL","Delhi",28.5562,77.1,"Asia/Kolkata"],["BOM","Mumbai",19.0896,72.8656,"Asia/Kolkata"],
-["SIN","Singapore Changi",1.3644,103.9915,"Asia/Singapore"],["HKG","Hong Kong",22.308,113.9185,"Asia/Hong_Kong"],
-["NRT","Tokyo Narita",35.772,140.3929,"Asia/Tokyo"],["HND","Tokyo Haneda",35.5494,139.7798,"Asia/Tokyo"],
-["ICN","Seoul Incheon",37.4602,126.4407,"Asia/Seoul"],["PEK","Beijing Capital",40.0799,116.6031,"Asia/Shanghai"],
-["PVG","Shanghai Pudong",31.1443,121.8083,"Asia/Shanghai"],["BKK","Bangkok Suvarnabhumi",13.69,100.7501,"Asia/Bangkok"],
-["SYD","Sydney",-33.9399,151.1753,"Australia/Sydney"],["MEL","Melbourne",-37.669,144.841,"Australia/Melbourne"],
-["AKL","Auckland",-37.0082,174.785,"Pacific/Auckland"],["JNB","Johannesburg",-26.1392,28.246,"Africa/Johannesburg"],
-["CPT","Cape Town",-33.9715,18.6021,"Africa/Johannesburg"],["NBO","Nairobi",-1.3192,36.9278,"Africa/Nairobi"],
-["CAI","Cairo",30.1219,31.4056,"Africa/Cairo"]];
-/* Aircraft by type only. A350 and 787 are treated as low-soot; everything else as standard. */
-const AIRCRAFT = [
- ["A220","Airbus A220",0],["A320","Airbus A319 / A320 / A321",0],["A330","Airbus A330",0],["A350","Airbus A350",1],["A380","Airbus A380",0],
- ["737","Boeing 737",0],["747","Boeing 747",0],["767","Boeing 767",0],["777","Boeing 777",0],["787","Boeing 787",1],
- ["E-Jet","Embraer E-Jet",0],["Other","Other / not sure",0]];
+<script type="module">
+import { nightExposure } from "./lib/score.js";
+import { makeAirportLookup, localToUtc, rankResults } from "./lib/rank-results.js";
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDate = s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const money = p => p ? new Intl.NumberFormat("en-GB", { style: "currency", currency: p.currency || "GBP", maximumFractionDigits: 0 }).format(p.amount) : "";
+const kg = n => Math.round(n).toLocaleString("en-GB") + " kg";
+const code = v => (String(v || "").trim().match(/^[A-Za-z]{3}/) || [""])[0].toUpperCase();
 
-const D2R=Math.PI/180, R2D=180/Math.PI;
-const $=id=>document.getElementById(id);
-$("airports").innerHTML = AIRPORTS.map(a=>`<option value="${a[0]} — ${a[1]}"></option>`).join("");
-const findAp = s => { const c=(s||"").trim().slice(0,3).toUpperCase(); return AIRPORTS.find(a=>a[0]===c); };
+let table = null, airport = () => null;
+const state = { data: null, selOut: null, selIn: null };
 
-function sunElev(ms, lat, lon){
-  const d = ms/86400000 + 2440587.5 - 2451545.0;
-  const g=(357.529+0.98560028*d)*D2R, q=280.459+0.98564736*d;
-  const L=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*D2R;
-  const e=(23.439-0.00000036*d)*D2R;
-  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L));
-  const dec=Math.asin(Math.sin(e)*Math.sin(L));
-  const gmst=((18.697374558+24.06570982441908*d)%24)*15;
-  const H=(gmst+lon)*D2R-ra;
-  return Math.asin(Math.sin(lat*D2R)*Math.sin(dec)+Math.cos(lat*D2R)*Math.cos(dec)*Math.cos(H))*R2D;
-}
-function gc(a,b){
-  const [p1,l1,p2,l2]=[a[2]*D2R,a[3]*D2R,b[2]*D2R,b[3]*D2R];
-  const del=2*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin((l2-l1)/2)**2));
-  const point=f=>{ if(del===0) return [a[2],a[3]];
-    const A=Math.sin((1-f)*del)/Math.sin(del), B=Math.sin(f*del)/Math.sin(del);
-    const x=A*Math.cos(p1)*Math.cos(l1)+B*Math.cos(p2)*Math.cos(l2);
-    const y=A*Math.cos(p1)*Math.sin(l1)+B*Math.cos(p2)*Math.sin(l2);
-    const z=A*Math.sin(p1)+B*Math.sin(p2);
-    return [Math.atan2(z,Math.hypot(x,y))*R2D, Math.atan2(y,x)*R2D]; };
-  return {km:del*6371, point};
-}
-function tzOffset(tz, ms){
-  const p={}; new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})
-    .formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
-  return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second) - Math.floor(ms/1000)*1000;
-}
-function localToUtc(dateStr, minutes, tz){
-  const [y,m,d]=dateStr.split("-").map(Number);
-  const guess=Date.UTC(y,m-1,d,0,minutes);
-  let utc=guess-tzOffset(tz,guess); utc=guess-tzOffset(tz,utc); return utc;
-}
-function fmtLocal(ms,tz){ return new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",weekday:"short"}).format(new Date(ms)); }
-
-function exposure(route, depUtc){
-  const T=(route.km/840+0.5)*3600e3, start=25*60e3, end=T-30*60e3, step=5*60e3;
-  let n=0,night=0,dusk=0;
-  for(let t=start;t<=end;t+=step){
-    const [lat,lon]=route.point(t/T), now=depUtc+t;
-    if(sunElev(now,lat,lon)<0) night++; else if(sunElev(now+2*3600e3,lat,lon)<0) dusk++;
-    n++;
+// ---------- airports: load the shared table, then offer matches as you type ----------
+const tableReady = fetch("lib/airports.json").then(r => r.json()).then(t => { table = t; airport = makeAirportLookup(t); }).catch(() => {});
+const label = (c, r) => `${c} · ${r[0]}${r[1] && !r[0].includes(r[1]) ? ", " + r[1] : ""}`;
+function suggest(input, list) {
+  if (!table) return;
+  const q = input.value.trim().toLowerCase(); if (q.length < 2) return;
+  const out = [];
+  for (const [c, r] of Object.entries(table)) {
+    if (c.toLowerCase() === q) out.unshift([c, r]);
+    else if (c.toLowerCase().startsWith(q) || r[1].toLowerCase().startsWith(q) || r[0].toLowerCase().includes(q)) out.push([c, r]);
+    if (out.length > 40) break;
   }
-  if(n===0) return {night:0,dusk:0,score:0,T};
-  return {night:night/n, dusk:dusk/n, score:(night+dusk)/n, T};
+  list.innerHTML = out.slice(0, 12).map(([c, r]) => `<option value="${esc(label(c, r))}"></option>`).join("");
+}
+$("orig").addEventListener("input", e => suggest(e.target, $("ap-orig")));
+$("dest").addEventListener("input", e => suggest(e.target, $("ap-dest")));
+
+// ---------- defaults, remembered per browser ----------
+const d14 = new Date(); d14.setDate(d14.getDate() + 14);
+$("date").value = isoLocal(d14); $("date").min = isoLocal(new Date()); $("ret").min = $("date").value;
+try { const s = JSON.parse(localStorage.getItem("ncg-trip") || "null"); if (s) { $("orig").value = s.o; $("dest").value = s.d; if (s.date >= $("date").min) $("date").value = s.date; if (s.ret && s.ret >= $("date").value) $("ret").value = s.ret; } } catch {}
+$("date").addEventListener("change", () => { $("ret").min = $("date").value; if ($("ret").value && $("ret").value < $("date").value) $("ret").value = ""; guide(); });
+$("swap").onclick = () => { const a = $("orig").value; $("orig").value = $("dest").value; $("dest").value = a; guide(); };
+["orig", "dest"].forEach(id => $(id).addEventListener("change", guide));
+
+// ---------- results ----------
+function durText(l0, l1) {
+  if (!l0.depUtc || !l1.arrUtc) return "";
+  const m = Math.round((l1.arrUtc - l0.depUtc) / 60000); return `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
+}
+function plusDays(a, b) { if (!a || !b) return ""; const n = Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5); return n > 0 ? `<span class="plus">+${n}</span>` : ""; }
+function xClass(v) { return v <= 1.1 ? "g" : v <= 1.6 ? "m" : "h"; }
+
+function row(r, dir, roundTrip, example) {
+  const L = r.legs, a = L[0], z = L[L.length - 1];
+  const stops = r.stops === 0 ? "Nonstop" : `${r.stops} stop${r.stops > 1 ? "s" : ""} (${L.slice(0, -1).map(l => esc(l.to)).join(", ")})`;
+  const flights = L.map(l => esc(l.flightNumber || l.airline || "")).filter(Boolean).join(" + ");
+  const planes = [...new Set(L.map(l => l.family).filter(f => f !== "Unknown aircraft"))].map(esc).join(" + ") || "Aircraft not listed";
+  const lowSoot = L.every(l => l.lowSoot) ? ' <span class="badge">Low soot</span>' : "";
+  const trial = r.trialAirline ? ` <span class="badge" title="${esc(r.trialNote)}">Contrail-avoidance airline</span>` : "";
+  const co2w = r.kgCO2e ? (r.kgCO2 / r.kgCO2e * 100) : 50;
+  const book = example ? `<span class="btn" aria-disabled="true">Book</span>`
+    : roundTrip ? `<label class="pick"><input type="radio" name="${dir}" value="${esc(r.sig)}" ${dir === "out" ? (state.selOut === r.sig ? "checked" : "") : (state.selIn === r.sig ? "checked" : "")}> Choose</label>`
+    : `<a class="btn primary" href="api/book?id=${encodeURIComponent(r.id)}&fallback=${encodeURIComponent(state.data?.googleFlights || "")}" rel="noopener" target="_blank">Book</a>`;
+  const priceTxt = r.price ? `<div class="price">${roundTrip ? "<small>round trip from</small>" : ""}${money(r.price)}</div>` : "";
+  const sel = roundTrip && ((dir === "out" && state.selOut === r.sig) || (dir === "in" && state.selIn === r.sig));
+  return `<li class="res${r.rank === 1 ? " best" : ""}${sel ? " sel" : ""}">
+    <div class="rk" aria-label="Rank">${r.rank}</div>
+    <div class="main">
+      <div class="times"><b>${esc((a.dep || "").slice(11, 16))}</b> ${esc(a.from)} → <b>${esc((z.arr || "").slice(11, 16))}</b>${plusDays(a.dep, z.arr)} ${esc(z.to)}<span class="dur">${durText(a, z)}</span></div>
+      <div class="info">${stops} · ${flights} · ${planes}${lowSoot}${trial}</div>
+      <div class="score"><span class="kg">≈ ${kg(r.kgCO2e)} CO₂e</span><span class="x ${xClass(r.vsBest)}">×${r.vsBest.toFixed(2)}</span>
+        <span class="split" title="CO₂ ${kg(r.kgCO2)} · contrails ${kg(r.kgContrail)}"><i style="width:${co2w}%;background:var(--green)"></i><i style="width:${100 - co2w}%;background:var(--deep)"></i></span>
+        <span class="small">${Math.round(r.nightShare * 100)}% night</span></div>
+    </div>
+    <div class="side">${priceTxt}${book}</div>
+  </li>`;
 }
 
-const state={o:null,d:null,route:null,date:null,sel:18*60+30};
-function compute(){
-  const o=findAp($("orig").value), d=findAp($("dest").value), date=$("date").value;
-  const err=$("err");
-  if(!o||!d||o===d||!date){ err.hidden=false; err.textContent= !o||!d ? "Pick both airports from the list. You can type a city or a three-letter code." : o===d ? "The two airports are the same. Choose a different destination." : "Choose a travel date."; return; }
-  err.hidden=true;
-  const [hh,mm]=($("hour").value||"18:30").split(":").map(Number); state.sel=hh*60+mm;
-  Object.assign(state,{o,d,date,route:gc(o,d)});
-  const hours=[...Array(24)].map((_,h)=>exposure(state.route, localToUtc(date,h*60,o[4])));
-  const selDep=localToUtc(date,state.sel,o[4]), selEx=exposure(state.route,selDep);
-  renderSummary(selDep, selEx);
-  renderVerdict(hours, selEx);
-  drawChart(hours);
-  rank();
-}
-function pct(x){return Math.round(x*100)+"%";}
-function level(s){return s<0.15?["low","Low"]:s<0.5?["mid","Medium"]:["high","High"];}
-
-function renderSummary(dep,ex){
-  const {o,d,route}=state;
-  $("routeTitle").textContent=`${o[1]} → ${d[1]}`;
-  const h=Math.floor(ex.T/3600e3), m=Math.round((ex.T%3600e3)/60e3);
-  $("summary").innerHTML=`<span><b>${Math.round(route.km).toLocaleString("en-GB")} km</b></span><span>about <b>${h} h ${String(m).padStart(2,"0")}</b> in the air</span><span>Departs <b>${fmtLocal(dep,o[4])}</b>, arrives <b>${fmtLocal(dep+ex.T,d[4])}</b> local time</span>`;
-}
-function drawChart(hours){
-  const W=720,H=250,L=44,R=10,T=10,B=40, bw=(W-L-R)/24, ch=H-T-B, svg=$("chart");
-  let s="";
-  [0,25,50,75,100].forEach(v=>{const y=T+ch*(1-v/100);
-    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}%</text>`;});
-  hours.forEach((e,h)=>{
-    const x=L+h*bw+2, w=bw-4, nH=ch*e.night, dH=ch*e.dusk, dayH=ch-nH-dH;
-    const selected = Math.floor(state.sel/60)===h;
-    s+=`<g class="bar" data-h="${h}" style="cursor:pointer"><title>${String(h).padStart(2,"0")}:00 departure: ${pct(e.score)} of cruise in or into darkness</title>`;
-    s+=`<rect x="${x}" y="${T}" width="${w}" height="${Math.max(dayH,0)}" fill="var(--sky-1)" opacity="${selected?1:0.6}" rx="2"/>`;
-    s+=`<rect x="${x}" y="${T+dayH}" width="${w}" height="${dH}" fill="var(--sky-3)"/>`;
-    s+=`<rect x="${x}" y="${T+dayH+dH}" width="${w}" height="${nH}" fill="var(--blue)"/>`;
-    if(selected) s+=`<rect x="${x-1.5}" y="${T-1.5}" width="${w+3}" height="${ch+3}" fill="none" stroke="var(--ink)" stroke-width="2" rx="3"/>`;
-    s+=`</g>`;
-    if(h%3===0) s+=`<text x="${x+w/2}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--muted)">${String(h).padStart(2,"0")}:00</text>`;
-  });
-  s+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--muted)">Departure time at ${state.o[0]}</text>`;
-  svg.innerHTML=s;
-  svg.querySelectorAll(".bar").forEach(g=>g.addEventListener("click",()=>{ $("hour").value=String(g.dataset.h).padStart(2,"0")+":00"; compute(); }));
-}
-function window_(hours, pick){
-  const target=pick(...hours.map(h=>h.score));
-  const ok=hours.map((h,i)=>[i,h.score]).filter(([,s])=>Math.abs(s-target)<=0.05).map(([i])=>i);
-  const runs=[]; ok.forEach(i=>{ const r=runs[runs.length-1]; if(r&&r[1]===i-1) r[1]=i; else runs.push([i,i]); });
-  const f=i=>String(i).padStart(2,"0")+":00";
-  return {target, text: runs.slice(0,2).map(([a,b])=>a===b?f(a):`${f(a)}–${f(b)}`).join(", ")};
-}
-function renderVerdict(hours, sel){
-  const best=window_(hours,Math.min), worst=window_(hours,Math.max), [,lab]=level(sel.score);
-  $("verdict").innerHTML=`
-  <div class="v best"><span class="lab">Best time to depart</span><span class="big">${best.text}</span><span class="note">${pct(best.target)} of the flight in or into darkness</span></div>
-  <div class="v worst"><span class="lab">Worst time to depart</span><span class="big">${worst.text}</span><span class="note">${pct(worst.target)} of the flight in or into darkness</span></div>
-  <div class="v yours"><span class="lab">Your departure</span><span class="big">${lab} · ${pct(sel.score)}</span><span class="note">${pct(sel.night)} at night, ${pct(sel.dusk)} lasting past sunset</span></div>`;
+function tripBar() {
+  const d = state.data; if (!d?.inbound) return "";
+  const o = d.outbound.find(r => r.sig === state.selOut), i = d.inbound.find(r => r.sig === state.selIn);
+  if (!o || !i) return "";
+  const pair = (d.pairs || []).find(p => p.out === o.sig && p.in === i.sig);
+  const total = o.kgCO2e + i.kgCO2e;
+  const href = pair?.id ? `api/book?id=${encodeURIComponent(pair.id)}&fallback=${encodeURIComponent(d.googleFlights)}` : d.googleFlights;
+  return `<div class="tripbar"><div class="t"><b>Your trip: ≈ ${kg(total)} CO₂e</b>
+    <span>${esc(o.legs.map(l => l.flightNumber).join("+"))} out, ${esc(i.legs.map(l => l.flightNumber).join("+"))} back · ${pair?.price ? money(pair.price) + " round trip" : "this pair isn't sold together, so book on Google Flights"}</span></div>
+    <a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${pair?.id ? "Book this trip" : "Open Google Flights"}</a></div>`;
 }
 
-/* comparison table */
-const EXAMPLES=[["Example A","09:30","A350"],["Example B","12:15","787"],["Example C","16:40","777"],["Example D","19:55","A380"]];
-let rowId=0;
-function addRow(name="",time="12:00",ac="Other"){
-  const id=rowId++, tr=document.createElement("tr");
-  tr.innerHTML=`<td class="rank">–</td>
-   <td><input id="n${id}" value="${name}" placeholder="e.g. BA 213" aria-label="Flight name" style="min-width:100px"></td>
-   <td><input id="t${id}" type="time" value="${time}" aria-label="Departure time" style="min-width:100px"></td>
-   <td><select id="a${id}" aria-label="Aircraft" style="min-width:170px">${AIRCRAFT.map(a=>`<option value="${a[0]}"${a[0]===ac?" selected":""}>${a[1]}</option>`).join("")}</select></td>
-   <td class="ex">–</td><td class="eng">–</td>`;
-  $("cmpBody").appendChild(tr);
+function trainCard(t) {
+  if (!t) return "";
+  return `<div class="notice train"><h3>Consider the train</h3>
+    <p>${esc(t.from)} to ${esc(t.to)} is only ${t.distanceKm} km. On short European routes the train usually emits far less, and city-centre to city-centre it's often as quick.</p>
+    <div class="links"><a class="btn" href="${esc(t.db)}" target="_blank" rel="noopener">Search Deutsche Bahn</a><a class="btn" href="${esc(t.trainline)}" target="_blank" rel="noopener">Search Trainline</a></div></div>`;
 }
-function rank(){
-  if(!state.route) return;
-  const rows=[...$("cmpBody").rows].map(tr=>{
-    const [,t,a]=tr.querySelectorAll("input,select"); const [hh,mm]=(t.value||"12:00").split(":").map(Number);
-    const ex=exposure(state.route, localToUtc(state.date,hh*60+mm,state.o[4]));
-    const lean=AIRCRAFT.find(x=>x[0]===a.value)[2]===1;
-    return {tr,ex,lean,key:ex.score+(lean?-0.02:0)};
-  });
-  rows.sort((x,y)=>x.key-y.key).forEach((r,i)=>{
-    const [cls,lab]=level(r.ex.score);
-    r.tr.querySelector(".rank").textContent=i+1;
-    r.tr.querySelector(".ex").innerHTML=`<span class="pill ${cls}">${lab} · ${pct(r.ex.score)}</span>`;
-    r.tr.querySelector(".eng").innerHTML= r.lean?`<span class="pill lean">Low soot</span>`:`<span class="std">Standard</span>`;
-    $("cmpBody").appendChild(r.tr);
-  });
+
+function render(example = false) {
+  const d = state.data, el = $("results");
+  if (!d) { el.innerHTML = ""; return; }
+  if (d.status === "busy" || d.status === "unavailable") {
+    el.innerHTML = trainCard(d.train) + `<div class="notice"><h3>${d.status === "busy" ? "Live search is busy" : "Live search is offline"}</h3><p>${esc(d.message)} You can still compare departure times below, or search the route yourself.</p>
+      <div class="links"><a class="btn" href="${esc(d.googleFlights)}" target="_blank" rel="noopener">Search on Google Flights</a></div></div>`;
+    return;
+  }
+  const rt = !!d.inbound;
+  const head = (title, sub) => `<div class="reshead"><h2>${title}</h2><span class="meta">${sub}</span></div>`;
+  let html = example ? `<p><span class="tag">Example results</span> <span class="small">London to Boston on 10 December, scored by the same method. Search to see real flights.</span></p>` : "";
+  html += trainCard(d.train);
+  if (!d.outbound.length) html += `<div class="notice"><h3>No flights found</h3><p>${esc(d.note || "There are no flights for this route and date.")}</p><div class="links"><a class="btn" href="${esc(d.googleFlights)}" target="_blank" rel="noopener">Search on Google Flights</a></div></div>`;
+  else {
+    html += head(`${rt ? "Outbound" : "Flights"} · ${fmtDate(d.date)}`, `${d.outbound.length} options · lowest impact first · <a href="methods.html">how we score</a>`);
+    html += `<ul class="list">${d.outbound.map(r => row(r, "out", rt, example)).join("")}</ul>`;
+    if (rt) {
+      html += head(`Return · ${fmtDate(d.returnDate)}`, `${d.inbound.length} options`);
+      html += `<ul class="list">${d.inbound.map(r => row(r, "in", rt, example)).join("")}</ul>` + tripBar();
+    }
+  }
+  if (d.cached) html += `<p class="small">Results from the last 30 minutes. Prices may have changed.</p>`;
+  el.innerHTML = html;
+  el.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", () => {
+    if (inp.name === "out") state.selOut = inp.value; else state.selIn = inp.value; render();
+  }));
+  markChart();
 }
-EXAMPLES.forEach(e=>addRow(...e));
-$("addRow").onclick=()=>{addRow();rank();};
-$("rank").onclick=rank;
-$("cmpBody").addEventListener("change",rank);
-$("swap").onclick=()=>{ const a=$("orig").value; $("orig").value=$("dest").value; $("dest").value=a; compute(); };
-["orig","dest","date","hour"].forEach(id=>$(id).addEventListener("change",compute));
-$("trip").addEventListener("submit",e=>{e.preventDefault();compute();});
-compute();
+
+// ---------- search ----------
+$("trip").addEventListener("submit", async e => {
+  e.preventDefault();
+  const o = code($("orig").value), d = code($("dest").value), date = $("date").value, ret = $("ret").value;
+  const err = $("err");
+  if (!o || !d) { err.hidden = false; err.textContent = "Choose both airports from the list. You can type a city or a three-letter code."; return; }
+  if (o === d) { err.hidden = false; err.textContent = "The two airports are the same. Choose a different destination."; return; }
+  if (!date) { err.hidden = false; err.textContent = "Choose a departure date."; return; }
+  err.hidden = true;
+  try { localStorage.setItem("ncg-trip", JSON.stringify({ o: $("orig").value, d: $("dest").value, date, ret })); } catch {}
+  guide();
+  const btn = $("go"); btn.disabled = true; btn.textContent = "Searching…";
+  $("results").innerHTML = `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+  try {
+    const q = new URLSearchParams({ from: o, to: d, date }); if (ret) q.set("return", ret);
+    const res = await fetch(`api/search?${q}`);
+    const body = await res.json().catch(() => ({ error: "The search returned something unexpected. Try again in a minute." }));
+    if (!res.ok || body.error) { state.data = null; $("results").innerHTML = ""; err.hidden = false; err.textContent = body.error || "The search didn't work. Try again in a minute."; return; }
+    state.data = body;
+    state.selOut = body.outbound?.[0]?.sig || null; state.selIn = body.inbound?.[0]?.sig || null;
+    render();
+    $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  } catch {
+    state.data = null; $("results").innerHTML = ""; err.hidden = false; err.textContent = "Couldn't reach the search. Check your connection and try again.";
+  } finally { btn.disabled = false; btn.textContent = "Search flights"; }
+});
+
+// ---------- departure-time guide (computed in the browser, free) ----------
+let hours = [], gFrom = null;
+function guide() {
+  const o = airport(code($("orig").value)), d = airport(code($("dest").value)), date = $("date").value;
+  if (!o || !d || o.code === d.code || !date) return;
+  gFrom = o;
+  hours = [...Array(24)].map((_, h) => nightExposure(o, d, localToUtc(`${date}T${pad(h)}:00`, o.tz)));
+  $("gTitle").textContent = `When to fly ${o.code} → ${d.code}`;
+  $("gMeta").textContent = `${fmtDate(date)} · local departure time at ${o.code}`;
+  const win = pick => { const t = pick(...hours.map(x => x.n)); const ok = hours.map((x, i) => [i, x.n]).filter(([, s]) => Math.abs(s - t) <= 0.05).map(([i]) => i);
+    const runs = []; ok.forEach(i => { const r = runs[runs.length - 1]; if (r && r[1] === i - 1) r[1] = i; else runs.push([i, i]); });
+    return { t, txt: runs.slice(0, 2).map(([a, b]) => a === b ? `${pad(a)}:00` : `${pad(a)}:00–${pad(b)}:00`).join(", ") }; };
+  const best = win(Math.min), worst = win(Math.max);
+  $("verdict").innerHTML = `<div class="v best"><span class="lab">Best time to depart</span><span class="big">${best.txt}</span><span class="note">${Math.round(best.t * 100)}% of cruise in or into darkness</span></div>
+    <div class="v worst"><span class="lab">Worst time to depart</span><span class="big">${worst.txt}</span><span class="note">${Math.round(worst.t * 100)}% of cruise in or into darkness</span></div>`;
+  drawChart();
+}
+function drawChart(marks = new Set()) {
+  const W = 720, H = 250, L = 44, R = 10, T = 10, B = 40, bw = (W - L - R) / 24, ch = H - T - B;
+  let s = "";
+  [0, 25, 50, 75, 100].forEach(v => { const y = T + ch * (1 - v / 100);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}%</text>`; });
+  hours.forEach((e, h) => {
+    const x = L + h * bw + 2, w = bw - 4, nH = ch * e.night, dH = ch * e.dusk, dayH = ch - nH - dH;
+    s += `<g><title>${pad(h)}:00 departure: ${Math.round(e.n * 100)}% of cruise in or into darkness</title>
+      <rect x="${x}" y="${T}" width="${w}" height="${Math.max(dayH, 0)}" fill="var(--aqua)" opacity=".75" rx="2"/>
+      <rect x="${x}" y="${T + dayH}" width="${w}" height="${dH}" fill="var(--lime)"/>
+      <rect x="${x}" y="${T + dayH + dH}" width="${w}" height="${nH}" fill="var(--deep)"/></g>`;
+    if (marks.has(h)) s += `<circle cx="${x + w / 2}" cy="${H - B + 6}" r="3.5" fill="var(--ink)"/>`;
+    if (h % 3 === 0) s += `<text x="${x + w / 2}" y="${H - B + 22}" text-anchor="middle" font-size="12" fill="var(--muted)">${pad(h)}:00</text>`;
+  });
+  $("chart").innerHTML = s;
+  $("dotKey").hidden = !marks.size;
+}
+function markChart() {
+  const d = state.data; if (!d?.outbound?.length || !gFrom || gFrom.code !== d.origin) return;
+  drawChart(new Set(d.outbound.map(r => +r.legs[0].dep.slice(11, 13))));
+}
+
+// ---------- first view: real guide + clearly labelled example results ----------
+tableReady.then(() => {
+  guide();
+  if (state.data) return;
+  const leg = (from, to, dep, arr, depU, arrU, fn, ac) => ({ from, to, dep, arr, depUtc: Date.parse(depU), arrUtc: Date.parse(arrU), airline: fn.slice(0, 2), flightNumber: fn, aircraft: ac });
+  const ex = rankResults([
+    { id: "a", price: { amount: 420, currency: "GBP" }, legs: [leg("LHR","BOS","2026-12-10T09:30","2026-12-10T12:10","2026-12-10T09:30Z","2026-12-10T17:10Z","BA213","Airbus A350-1000")] },
+    { id: "b", price: { amount: 290, currency: "GBP" }, legs: [leg("LHR","DUB","2026-12-10T08:00","2026-12-10T09:20","2026-12-10T08:00Z","2026-12-10T09:20Z","EI151","Airbus A320"), leg("DUB","BOS","2026-12-10T11:00","2026-12-10T13:30","2026-12-10T11:00Z","2026-12-10T18:30Z","EI135","Airbus A330-300")] },
+    { id: "c", price: { amount: 310, currency: "GBP" }, legs: [leg("LHR","BOS","2026-12-10T19:00","2026-12-10T21:40","2026-12-10T19:00Z","2026-12-11T02:40Z","BA203","Airbus A350-1000")] },
+  ], airport);
+  state.data = { status: "ok", origin: "LHR", date: "2026-12-10", outbound: ex.results, inbound: null, train: null, googleFlights: "" };
+  render(true);
+  state.data = null;
+});
+}
 </script>
 
 </body>
