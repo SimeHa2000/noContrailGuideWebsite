@@ -224,6 +224,8 @@ const kg = n => Math.round(n).toLocaleString("en-GB") + " kg";
 const code = v => (String(v || "").trim().match(/^[A-Za-z]{3}/) || [""])[0].toUpperCase();
 
 let table = null, airport = () => null;
+// GoatCounter events: counted alongside page views, no cookies, no personal data
+const track = (path, title) => { try { window.goatcounter?.count?.({ path, title, event: true }); } catch {} };
 const state = { data: null, selOut: null, selIn: null };
 
 // ---------- airports: load the shared table, then offer matches as you type ----------
@@ -335,6 +337,16 @@ function render(example = false) {
   markChart();
 }
 
+// ---------- clicks on results: one listener for book, Google Flights and train links ----------
+$("results").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a || !state.data) return;
+  const route = `${state.data.origin}-${state.data.destination}`;
+  const href = a.getAttribute("href") || "";
+  if (href.startsWith("api/book")) track(`click-book/${route}`, `Book click ${route}`);
+  else if (href.includes("google.com/travel/flights")) track(`click-google-flights/${route}`, `Google Flights click ${route}`);
+  else if (/bahn|trainline/.test(href)) track(`click-train/${route}`, `Train link click ${route}`);
+});
+
 // ---------- search ----------
 $("trip").addEventListener("submit", async e => {
   e.preventDefault();
@@ -354,6 +366,9 @@ $("trip").addEventListener("submit", async e => {
     const body = await res.json().catch(() => ({ error: "The search returned something unexpected. Try again in a minute." }));
     if (!res.ok || body.error) { state.data = null; $("results").innerHTML = ""; err.hidden = false; err.textContent = body.error || "The search didn't work. Try again in a minute."; return; }
     state.data = body;
+    track(`search/${o}-${d}${ret ? "/return" : ""}`, `Search ${o}→${d}${ret ? " (return)" : ""}`);
+    if (body.status === "busy" || body.status === "unavailable") track(`search-${body.status}`, `Search ${body.status}`);
+    else if (!body.outbound?.length) track(`search-no-flights/${o}-${d}`, `No flights ${o}→${d}`);
     state.selOut = body.outbound?.[0]?.sig || null; state.selIn = body.inbound?.[0]?.sig || null;
     render();
     $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
