@@ -99,6 +99,17 @@ test("round trip: one request, separate outbound and return lists", async () => 
   assert.equal(pick.id, "rt2", "pair lookup finds the bookable combination");
 });
 
+test("city code: LON is sent to Ignav as-is; Google fallback uses Heathrow", async () => {
+  const f = fakeFetch({ "/api/fares/one-way": [200, oneWayFixture] });
+  const r = await handleSearch(P({ from: "LON", to: "BOS", date: "2026-12-10" }), deps(f));
+  assert.equal(f.calls[0].body.origin, "LON");
+  assert.equal(r.body.outbound.length, 3);
+  assert.equal(r.body.outbound[0].legs[0].fromName, "London Heathrow");
+  assert.ok(r.body.outbound[0].legs[0].kgCO2 > 0 && r.body.outbound[0].legs[0].distanceKm > 5000);
+  const { tfs } = await import("../lib/gflights.js");
+  assert.equal(r.body.googleFlights.includes(tfs([{ date: "2026-12-10", from: "LHR", to: "BOS" }])), true);
+});
+
 test("short European route gets a train suggestion", async () => {
   const f = fakeFetch({ "/api/fares/one-way": [200, { itineraries: [] }] });
   const r = await handleSearch(P({ from: "STR", to: "FRA", date: "2026-12-10" }), deps(f));

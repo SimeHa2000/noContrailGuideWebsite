@@ -5,6 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Search flights ranked by climate impact: CO2 plus contrails, with night contrails weighted most.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
 <style>
@@ -93,6 +96,17 @@ button:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .x.h{background:var(--deep);color:#fff}
 .split{display:flex;width:90px;height:8px;border-radius:999px;overflow:hidden;background:var(--wash)}
 .split i{display:block;height:100%}
+.det{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.det summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--link);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.det summary::-webkit-details-marker{display:none}
+.det summary::after{content:"▾";font-size:12px;transition:transform .15s}
+.det[open] summary::after{transform:rotate(180deg)}
+.legs{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.leg{border-left:3px solid var(--leaf);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:2px}
+.lt{font-size:15px}.lt b{font-weight:500;display:inline-block;min-width:46px}
+.day{font-size:12px;color:var(--muted);margin-left:8px}
+.lm{font-size:13px;color:var(--muted)}
+.lay{font-size:13px;color:var(--lime-ink);background:var(--tint-lime);border-radius:10px;padding:6px 10px;align-self:flex-start}
 .badge{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--tint-aqua);color:var(--aqua-ink)}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .price{font-size:20px;font-weight:500}
@@ -213,6 +227,7 @@ footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);paddin
 import { nightExposure } from "./lib/score.js";
 import { makeAirportLookup, localToUtc, rankResults } from "./lib/rank-results.js";
 import { linkForResult } from "./lib/gflights.js";
+import { METROS, withMetros } from "./lib/metros.js";
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -229,18 +244,26 @@ const track = (path, title) => { try { window.goatcounter?.count?.({ path, title
 const state = { data: null, selOut: null, selIn: null };
 
 // ---------- airports: load the shared table, then offer matches as you type ----------
-const tableReady = fetch("lib/airports.json").then(r => r.json()).then(t => { table = t; airport = makeAirportLookup(t); }).catch(() => {});
+const tableReady = fetch("lib/airports.json").then(r => r.json()).then(t => { table = t; airport = withMetros(makeAirportLookup(t)); }).catch(() => {});
+// Suggestions: a city's all-airports code first, then airports by size (busiest first).
 const label = (c, r) => `${c} · ${r[0]}${r[1] && !r[0].includes(r[1]) ? ", " + r[1] : ""}`;
 function suggest(input, list) {
   if (!table) return;
   const q = input.value.trim().toLowerCase(); if (q.length < 2) return;
-  const out = [];
-  for (const [c, r] of Object.entries(table)) {
-    if (c.toLowerCase() === q) out.unshift([c, r]);
-    else if (c.toLowerCase().startsWith(q) || r[1].toLowerCase().startsWith(q) || r[0].toLowerCase().includes(q)) out.push([c, r]);
-    if (out.length > 40) break;
+  const hits = [];
+  for (const [c, m] of Object.entries(METROS)) {
+    const lc = c.toLowerCase(), city = m.city.toLowerCase();
+    if (lc === q || city.startsWith(q) || (q.length === 3 && lc.startsWith(q)))
+      hits.push({ score: 1e6 + (lc === q ? 1e6 : 0), text: `${c} · ${m.city} (all airports)` });
   }
-  list.innerHTML = out.slice(0, 12).map(([c, r]) => `<option value="${esc(label(c, r))}"></option>`).join("");
+  for (const [c, r] of Object.entries(table)) {
+    const lc = c.toLowerCase(), name = r[0].toLowerCase(), city = r[1].toLowerCase();
+    let match = 0;
+    if (lc === q) match = 3e6; else if (city.startsWith(q) || name.startsWith(q)) match = 2; else if (name.includes(q) || (q.length <= 3 && lc.startsWith(q))) match = 1;
+    if (match) hits.push({ score: match >= 3e6 ? match : match * 1000 + (r[6] || 0), text: label(c, r) });
+  }
+  hits.sort((a, b) => b.score - a.score);
+  list.innerHTML = hits.slice(0, 10).map(h => `<option value="${esc(h.text)}"></option>`).join("");
 }
 $("orig").addEventListener("input", e => suggest(e.target, $("ap-orig")));
 $("dest").addEventListener("input", e => suggest(e.target, $("ap-dest")));
@@ -260,6 +283,29 @@ function durText(l0, l1) {
 }
 function plusDays(a, b) { if (!a || !b) return ""; const n = Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5); return n > 0 ? `<span class="plus">+${n}</span>` : ""; }
 function xClass(v) { return v <= 1.1 ? "g" : v <= 1.6 ? "m" : "h"; }
+
+const hm = m => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
+const dayLabel = s => s ? new Date(s.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "";
+function details(r) {
+  const L = r.legs;
+  const parts = L.map((l, i) => {
+    const mins = l.minutes ?? (l.depUtc && l.arrUtc ? (l.arrUtc - l.depUtc) / 60000 : null);
+    let lay = "";
+    const nx = L[i + 1];
+    if (nx) {
+      const wait = nx.depUtc && l.arrUtc ? (nx.depUtc - l.arrUtc) / 60000 : null;
+      lay = `<li class="lay">Change at ${esc(l.toName || l.to)} (${esc(l.to)})${wait != null ? ` · ${hm(wait)} connection` : ""}${nx.from !== l.to ? ` · <b>change airport to ${esc(nx.from)}</b>` : ""}</li>`;
+    }
+    return `<li class="leg">
+      <div class="lt"><b>${esc((l.dep || "").slice(11, 16))}</b> ${esc(l.fromName || l.from)} (${esc(l.from)})<span class="day">${dayLabel(l.dep)}</span></div>
+      <div class="lt"><b>${esc((l.arr || "").slice(11, 16))}</b> ${esc(l.toName || l.to)} (${esc(l.to)})<span class="day">${dayLabel(l.arr)}</span></div>
+      <div class="lm">${[l.flightNumber, l.operatedBy, l.aircraft || l.family, mins != null ? hm(mins) : null, l.distanceKm ? `${l.distanceKm.toLocaleString("en-GB")} km` : null].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="lm">${Math.round(l.night * 100)}% of cruise in or into darkness · ≈ ${kg(l.kgCO2 ?? 0)} CO₂ + ${kg(l.kgContrail ?? 0)} contrails${l.lowSoot ? " · low-soot engines" : ""}</div>
+    </li>${lay}`;
+  }).join("");
+  return `<details class="det"><summary>View details</summary><ol class="legs">${parts}</ol>
+    <p class="small">Times are local at each airport. Contrail estimates assume average weather for this route and season. <a href="methods.html">How we score flights</a></p></details>`;
+}
 
 function row(r, dir, roundTrip, example) {
   const L = r.legs, a = L[0], z = L[L.length - 1];
@@ -285,6 +331,7 @@ function row(r, dir, roundTrip, example) {
         <span class="small">${Math.round(r.nightShare * 100)}% night</span></div>
     </div>
     <div class="side">${priceTxt}${book}${gf}</div>
+    ${details(r)}
   </li>`;
 }
 
