@@ -228,6 +228,7 @@ import { nightExposure } from "./lib/score.js";
 import { makeAirportLookup, localToUtc, rankResults } from "./lib/rank-results.js";
 import { linkForResult } from "./lib/gflights.js";
 import { METROS, withMetros } from "./lib/metros.js";
+import { AIRLINES } from "./lib/airlines.js";
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -288,6 +289,9 @@ const hm = m => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
 const dayLabel = s => s ? new Date(s.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "";
 function details(r) {
   const L = r.legs;
+  const oneAirline = new Set(L.map(l => l.airline)).size === 1;
+  const airlineName = l => AIRLINES[l.airline] || (oneAirline && r.carrier) || l.operatedBy || l.airline || "";
+  const operated = l => { const n = airlineName(l); return l.operatedBy && n && !l.operatedBy.toLowerCase().includes(n.toLowerCase().split(" ")[0]) ? `operated by ${l.operatedBy}` : null; };
   const parts = L.map((l, i) => {
     const mins = l.minutes ?? (l.depUtc && l.arrUtc ? (l.arrUtc - l.depUtc) / 60000 : null);
     let lay = "";
@@ -299,7 +303,7 @@ function details(r) {
     return `<li class="leg">
       <div class="lt"><b>${esc((l.dep || "").slice(11, 16))}</b> ${esc(l.fromName || l.from)} (${esc(l.from)})<span class="day">${dayLabel(l.dep)}</span></div>
       <div class="lt"><b>${esc((l.arr || "").slice(11, 16))}</b> ${esc(l.toName || l.to)} (${esc(l.to)})<span class="day">${dayLabel(l.arr)}</span></div>
-      <div class="lm">${[l.flightNumber, l.operatedBy, l.aircraft || l.family, mins != null ? hm(mins) : null, l.distanceKm ? `${l.distanceKm.toLocaleString("en-GB")} km` : null].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="lm">${[[airlineName(l), l.flightNumber].filter(Boolean).join(" "), operated(l), l.aircraft || l.family, mins != null ? hm(mins) : null, l.distanceKm ? `${l.distanceKm.toLocaleString("en-GB")} km` : null].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="lm">${Math.round(l.night * 100)}% of cruise in or into darkness · ≈ ${kg(l.kgCO2 ?? 0)} CO₂ + ${kg(l.kgContrail ?? 0)} contrails${l.lowSoot ? " · low-soot engines" : ""}</div>
     </li>${lay}`;
   }).join("");
